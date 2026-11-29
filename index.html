@@ -21,7 +21,9 @@
   --navy:#0d2b4e;--navy2:#143e6b;--teal:#0f8b8d;--teal2:#14b1a6;--sun:#f4a52c;
   --bg:#eef2f7;--card:#fff;--ink:#16202c;--mut:#66748a;--line:rgba(20,40,70,.09);
   --nav:64px;--r:20px;--sh:0 6px 22px rgba(13,43,78,.10);
-  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);}
+@media (display-mode: browser){:root{--sb:0px}}   /* v202: in a Chrome tab Chrome keeps the bar clear itself – no extra gap under the bar */
+:root{
 }
 @media (prefers-color-scheme:dark){:root{--bg:#0b121b;--card:#152130;--ink:#e8eef6;--mut:#93a3b8;--line:rgba(255,255,255,.08);--sh:0 6px 22px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;margin:0}
@@ -173,7 +175,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v201';   // matches MFilm web app v201-Nov
+const VER = 'app v202';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -405,7 +407,10 @@ window.addEventListener('message', e => {
     const m = d.mfilmMe;
     if (m.page === 'home') { const r = m.on ? ROLE_OF[m.role] : null;
       if (r && r !== role) { role = r; store.set('mf_app_role', r); document.body.classList.remove('signin'); try { history.replaceState(null, '', '#apphome'); } catch(x){} start(); toast('Signed in'); }
-      else if (!m.on && role && p !== 'signin') signInScreen();
+      else if (!m.on && role && p !== 'signin') {
+        const now = Date.now(), L = (window.__so = (window.__so || []).filter(t => now - t < 120000)); L.push(now);
+        if (L.length >= 2) { if (frames[p]) { frames[p].remove(); delete frames[p]; delete inner[p]; } show('apphome'); toast('That page could not open for this sign-in – ask your Admin'); return; }   // v202: never loop
+        signInScreen(); }
       return; }
     if (m.page === 'badges' && m.b && typeof m.b === 'object') { BAD = {}; ['tasks','entry','stock','pdash'].forEach(k => { const v = +m.b[k]; if (v >= 0 && v < 1e5) BAD[k] = Math.round(v); }); drawRt(); return; }
     if (m.page === 'entry') { perms = m.on ? { entry: 1, rp: !!m.rp, pa: !!m.pa, pe: !!m.pe } : {}; drawHome(); } return; }
