@@ -1,4 +1,4 @@
-MFILM MOBILE APP (app v121 – for MFilm web app v121-Nov) – install MFilm on Android / iPhone like a normal app
+MFILM MOBILE APP (app v124 – for MFilm web app v124-Nov) – install MFilm on Android / iPhone like a normal app
 ==========================================================================
 What it is: a small app "shell" (this folder). It opens your MFilm Apps Script pages full-screen with a
 bottom bar (Entry / Dashboard / Master data / Settings), no Google banner and its own icon. Everybody signs in
@@ -60,3 +60,10 @@ WHAT'S NEW IN APP v121 (matches MFilm web app v121-Nov)
 UPDATE THE APP ON GITHUB (2 minutes)
   github.com → your app repository → "Add file" → "Upload files" → drag index.html and sw.js from this
   folder (replace the old ones) → Commit changes. After ~1 minute every phone gets app v121.
+
+WHAT'S NEW IN APP v124 (matches MFilm web app v124-Nov)
+  - "Office display" tile for Admin, Director and Supervisor: the live office board
+    (Today and Month by day) on the phone or tablet.
+  - Display-screen sign-in: a tablet / TV with the app opens straight on the board, full screen,
+    with nothing else to tap.
+  Upload index.html and sw.js to GitHub as before – every phone gets app v124 by itself.

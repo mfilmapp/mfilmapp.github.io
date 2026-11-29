@@ -47,6 +47,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .dot{width:8px;height:8px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 3px rgba(126,226,168,.25)}
 .dot.off{background:#ff8a80;box-shadow:0 0 0 3px rgba(255,138,128,.25)}
 .wrap{padding:0 16px 26px;margin-top:-44px;position:relative;z-index:1;max-width:620px;margin-left:auto;margin-right:auto}
+.rt{background:linear-gradient(135deg,#0b3b45,#0f766e 60%,#14b8a6);border-radius:22px;padding:16px;color:#fff;box-shadow:0 14px 34px rgba(15,118,110,.28);margin:0 0 18px}
+.rt:empty{display:none}.rth{display:flex;gap:14px;align-items:center;margin-bottom:12px}.rth small{opacity:.85;font-size:12.5px}.rth h4{margin:2px 0;font-size:19px}.rth span{font-size:12.5px;opacity:.9}
+.ring{position:relative;width:56px;height:56px;flex:0 0 auto}.ring svg{width:56px;height:56px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:6}.ring .b{stroke:rgba(255,255,255,.22)}.ring .f{stroke:#5eead4;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.rtl{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.rti{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;width:auto;min-width:0;margin:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;color:#fff;text-align:left;min-height:58px;font:inherit;transition:background .15s,transform .1s}
+.rti:active{transform:scale(.98);background:rgba(255,255,255,.2)}.rti .n{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.rti.ok .n{background:#22c55e}.rti.due .n{background:#f59e0b}.rti .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);color:#0f766e;flex:0 0 auto}.rti .ic svg{width:19px;height:19px}
+.rti .x{flex:1;min-width:0}.rti .x b{display:block;font-size:14.5px}.rti .x small{display:block;opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rti .cnt{background:#ef4444;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:2px 8px}.rti .go svg{width:18px;height:18px;opacity:.7;stroke:#fff}
 .main{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
 .main .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--teal),var(--teal2));flex:none}
 .main .ic svg{width:28px;height:28px}
@@ -112,6 +121,8 @@ nav .nb,nav .ns{display:none}
 /* v102: sign-in screen – full screen, no bottom bar */
 body.signin #nav,body.signin #home{display:none!important}
 body.signin .pg{top:var(--st)!important;height:calc(100% - var(--st))!important;bottom:0!important}
+/* v123: Display-screen sign-in – the board fills the screen */
+body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 </style>
 </head>
 <body>
@@ -127,8 +138,9 @@ body.signin .pg{top:var(--st)!important;height:calc(100% - var(--st))!important;
     <div class="sub"><span id="today"></span><span class="chip" id="roleChip"></span><span class="chip"><i class="dot" id="netDot"></i><span id="netTxt">Online</span></span></div>
   </section>
   <div class="wrap">
-    <button class="main" id="mainBtn"></button>
-    <h3>Quick actions</h3>
+    <button class="main" id="mainBtn" style="display:none"></button>
+    <section class="rt" id="rt"></section>
+    <h3>All actions</h3>
     <div class="grid" id="tiles"></div>
     <div class="tip"><span>💡</span><span id="tipTxt"></span></div>
     <div class="ver" id="ver"></div>
@@ -161,7 +173,7 @@ body.signin .pg{top:var(--st)!important;height:calc(100% - var(--st))!important;
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v121';   // matches MFilm web app v121-Nov
+const VER = 'app v201';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -181,7 +193,8 @@ const I = {   // line icons
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
   bus:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 21v-4M16 21v-4"/></svg>',
   box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
-  asset:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
+  asset:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  tv:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-5"/></svg>'
 };
 /* page = MFilm page this tab opens (?page=…); do = what to open inside it */
 const T = {
@@ -199,7 +212,8 @@ const T = {
   tasks: { p:'dashboard', d:'tasks',  ic:'check', c:'c1', t:'My tasks',     s:'Done · not done today' },
   assets:{ p:'dashboard', d:'assets', ic:'asset', c:'c3', t:'Asset register', s:'Printers, PCs, stands …' },
   stock: { p:'master',                ic:'box',   c:'c6', t:'Film & ink stock', s:'Opening · send · minimum' },
-  sum:   { p:'dashboard', d:'summary', ic:'list', c:'c4', t:'Summary',      s:'Month view · month-end checklist' }
+  sum:   { p:'dashboard', d:'summary', ic:'list', c:'c4', t:'Summary',      s:'Month view · month-end checklist' },
+  disp:  { p:'display',             ic:'tv',    c:'c5', t:'Office display', s:'Live board · month by day' }
 };
 const ROLES = {
   engineer:  { e:'🛠', label:'Engineer',  sub:'Readings, my printers, remote PCs', pages:{entry:'entry',dashboard:'dashboard'},
@@ -208,19 +222,28 @@ const ROLES = {
   technician:{ e:'🔧', label:'Technician', sub:'Printers, departments, readings', pages:{master:'master',entry:'entry',dashboard:'dashboard'},
                main:'tech', tiles:['tasks','msgs','newr','mine','myprn','rem','dash','bus','assets'], nav:[['master','prn','Printers'],['entry','pen','Entry'],['dashboard','chart','Dashboard']],
                tip:'Switch a department to its <b>backup printer</b> in Printers – readings follow at once.' },
-  user:      { e:'🧑‍💼', label:'Supervisor', sub:'Readings and dashboard of my centers', pages:{entry:'entry',dashboard:'dashboard'},
-               main:'dash', tiles:['tasks','msgs','sum','newr','mine','myprn','rem','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+  user:      { e:'🧑‍💼', label:'Supervisor', sub:'Readings and dashboard of my centers', pages:{entry:'entry',dashboard:'dashboard',display:'display'},
+               main:'dash', tiles:['tasks','msgs','sum','disp','newr','mine','myprn','rem','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
                tip:'Tap a tab again to refresh it with the newest data.' },
-  admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home'},
-               main:'dash', tiles:['tasks','msgs','sum','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
+  admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home',display:'display'},
+               main:'dash', tiles:['tasks','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
                tip:'Settings → Storage saver, Old data, System health and WhatsApp alerts are in the Admin panel.' },
   store:     { e:'📦', label:'Store keeper', sub:'Asset register, film & ink stock', pages:{dashboard:'dashboard',master:'master'},
                main:'assets', tiles:['tasks','msgs','assets','stock','dash','bus'], nav:[['dashboard','chart','Dashboard'],['master','box','Stock']],
                tip:'Add several mice or keyboards in one go – leave the serial no. empty and type how many.' },
-  director:  { e:'🏢', label:'Director', sub:'Owner view – dashboard and reports', pages:{dashboard:'dashboard',master:'master'},
-               main:'dash', tiles:['tasks','msgs','sum','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
+  display:   { e:'📺', label:'Display screen', sub:'Office board – view only', pages:{display:'display'},
+               main:'disp', tiles:['disp'], nav:[['display','tv','Board']], only:true,
+               tip:'This sign-in only shows the live office board.' },
+  director:  { e:'🏢', label:'Director', sub:'Owner view – dashboard and reports', pages:{dashboard:'dashboard',master:'master',display:'display'},
+               main:'dash', tiles:['tasks','msgs','sum','disp','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
                tip:'Summary shows the month view and the month-end checklist of every center.' }
 };
+/* v201: today's routine – the daily works in the right order for each role */
+const RT = { engineer:['newr','tasks','myprn','msgs','dash'], technician:['tech','newr','tasks','msgs','dash'], user:['dash','tasks','sum','msgs','newr'],
+             admin:['dash','tasks','sum','msgs','adm'], store:['stock','assets','tasks','msgs'], director:['dash','sum','tasks','msgs'], display:['disp'] };
+const RTW = { newr:'Enter today\'s SW + PRN counts', tasks:'Your work · daily printer check · jobs', myprn:'Check your printers are correct', msgs:'Reply to chats and follow-ups',
+              dash:'Today\'s prints and alerts', tech:'Printers and departments', sum:'Month view · month-end checklist', adm:'Masters, people, settings', stock:'Film & ink in store', assets:'Printers, PCs, stands' };
+let BAD = {};
 const $ = id => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -230,7 +253,7 @@ const frames = {}, inner = {}, queue = {};
 let cur = '', perms = {};
 const R = () => ROLES[role] || ROLES.user;
 /* v102: no "who uses this phone" choice – the MFilm sign-in tells the app the role */
-const ROLE_OF = { superadmin:'admin', admin:'admin', director:'director', engineer:'engineer', technician:'technician', storekeeper:'store', supervisor:'user', viewer:'user' };
+const ROLE_OF = { superadmin:'admin', admin:'admin', director:'director', engineer:'engineer', technician:'technician', storekeeper:'store', supervisor:'user', viewer:'user', display:'display' };
 function signInScreen(){ role = null; store.set('mf_app_role', ''); Object.keys(frames).forEach(k => { frames[k].remove(); delete frames[k]; delete inner[k]; });
   document.body.classList.add('signin'); $('home').classList.remove('on'); cur = 'signin';
   const f = document.createElement('iframe'); f.className = 'pg on'; f.title = 'MFilm sign-in'; f.allow = 'clipboard-write'; f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -305,12 +328,26 @@ function tileHtml(k, main){
   return main ? `<span class="ic">${I[t.ic]}</span><span><b>${t.t}</b><small>${t.s}</small></span><span class="go">${I.go}</span>`
               : `<button class="tile ${t.c}${lock?' lock':''}" data-k="${k}"><span class="ic">${I[t.ic]}</span><span><b>${t.t}</b><small>${t.s}</small></span></button>`;
 }
+
+function rtKey(){ return 'mf_rt_' + new Date().toISOString().slice(0, 10); }
+function rtDone(){ try { return JSON.parse(store.get(rtKey()) || '{}') || {}; } catch(e){ return {}; } }
+function rtCount(k){ const n = k === 'tasks' ? BAD.tasks : k === 'newr' ? BAD.entry : k === 'stock' ? BAD.stock : (k === 'dash' ? BAD.pdash : 0); return +n || 0; }
+function drawRt(){
+  const el = $('rt'); if (!el) return; const L = (RT[Object.keys(ROLES).find(x => ROLES[x] === R())] || []).filter(k => T[k]);
+  if (!L.length) { el.innerHTML = ''; return; }
+  const D = rtDone(), done = L.filter(k => D[k] && !rtCount(k)).length, pc = Math.round(done * 100 / L.length), C = 2 * Math.PI * 22;
+  el.innerHTML = `<div class="rth"><div class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="b"/><circle cx="26" cy="26" r="22" class="f" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pc / 100)}"/></svg><b>${pc}%</b></div>
+     <div><small>Daily works · in order</small><h4>Today's routine</h4><span>${done} of ${L.length} done${pc === 100 ? ' · great work 🎉' : ' · finish by 10:00 AM'}</span></div></div>
+   <div class="rtl">${L.map((k, i) => { const t = T[k], n = rtCount(k), ok = D[k] && !n;
+     return `<button type="button" class="rti${ok ? ' ok' : n ? ' due' : ''}" data-k="${k}"><span class="n">${ok ? '✓' : i + 1}</span><span class="ic ${t.c}">${I[t.ic]}</span><span class="x"><b>${esc(t.t)}</b><small>${esc(RTW[k] || t.s)}</small></span>${n ? `<span class="cnt">${n > 99 ? '99+' : n}</span>` : ''}<span class="go">${I.go}</span></button>`; }).join('')}</div>`;
+  el.querySelectorAll('.rti').forEach(b => b.onclick = () => { const D2 = rtDone(); D2[b.dataset.k] = 1; store.set(rtKey(), JSON.stringify(D2)); act(b.dataset.k); setTimeout(drawRt, 400); });
+}
 function drawHome(){
   const h = new Date().getHours(), r = R();
   $('hi').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' ' + (h < 17 ? '☀️' : '🌙');
   $('today').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'short' });
   $('roleChip').textContent = r.e + ' ' + r.label;
-  $('mainBtn').innerHTML = tileHtml(r.main, true); $('mainBtn').onclick = () => act(r.main);
+  $('mainBtn').innerHTML = tileHtml(r.main, true); $('mainBtn').onclick = () => act(r.main); drawRt();
   $('tiles').innerHTML = r.tiles.map(k => tileHtml(k)).join('');
   $('tiles').querySelectorAll('.tile').forEach(b => b.onclick = () => act(b.dataset.k));
   $('tipTxt').innerHTML = r.tip;
@@ -333,6 +370,8 @@ function start(){
   let first = (location.hash || '').slice(1);
   const ok = p => p === 'apphome' || R().nav.some(n => n[0] === p);
   if (!ok(first)) first = 'apphome';
+  if (R().only) first = R().nav[0][0];                                 // v123: Display screen → the board at once
+  document.body.classList.toggle('only', !!R().only);
   show(first);
   // load the main work page quietly so the first tap is instant (fast networks only – saves mobile data)
   const c = navigator.connection || {};
@@ -368,9 +407,10 @@ window.addEventListener('message', e => {
       if (r && r !== role) { role = r; store.set('mf_app_role', r); document.body.classList.remove('signin'); try { history.replaceState(null, '', '#apphome'); } catch(x){} start(); toast('Signed in'); }
       else if (!m.on && role && p !== 'signin') signInScreen();
       return; }
+    if (m.page === 'badges' && m.b && typeof m.b === 'object') { BAD = {}; ['tasks','entry','stock','pdash'].forEach(k => { const v = +m.b[k]; if (v >= 0 && v < 1e5) BAD[k] = Math.round(v); }); drawRt(); return; }
     if (m.page === 'entry') { perms = m.on ? { entry: 1, rp: !!m.rp, pa: !!m.pa, pe: !!m.pe } : {}; drawHome(); } return; }
   const g = d.mfilmGo;
-  if (['home','entry','dashboard','master'].includes(g)) {
+  if (['home','entry','dashboard','master','display'].includes(g)) {
     if (g === 'home' && !R().pages.home) show('apphome'); else if (R().pages[g] !== undefined) show(g); else return;
     try { e.source.postMessage({ mfilmAck: 1 }, '*'); } catch(x){}
   }
