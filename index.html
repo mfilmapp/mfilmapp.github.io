@@ -175,7 +175,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v203';   // matches MFilm web app v201-Nov
+const VER = 'app v204';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -232,7 +232,7 @@ const ROLES = {
   admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home',display:'display'},
                main:'dash', tiles:['tasks','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
                tip:'Settings → Storage saver, Old data, System health and WhatsApp alerts are in the Admin panel.' },
-  store:     { e:'📦', label:'Store keeper', sub:'Asset register, film & ink stock', pages:{dashboard:'dashboard',master:'master'},
+  store:     { e:'📦', label:'Store keeper', sub:'Asset register, film & ink stock', pages:{dashboard:'dashboard',master:'master',home:'home'},
                main:'assets', tiles:['tasks','msgs','assets','stock','dash','bus'], nav:[['dashboard','chart','Dashboard'],['master','box','Stock']],
                tip:'Add several mice or keyboards in one go – leave the serial no. empty and type how many.' },
   display:   { e:'📺', label:'Display screen', sub:'Office board – view only', pages:{display:'display'},
@@ -367,19 +367,22 @@ function drawNav(){
   const b = (p, ic, t) => `<button type="button" data-p="${p}"><span class="p">${I[ic]}</span>${t}</button>`;
   $('nav').innerHTML = '<div class="nb"><img src="icons/icon-192.png" alt="">MFilm<small>Print Count</small></div>' +
     '<button type="button" class="ns" id="sBtn" aria-label="Search or jump to (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search…<kbd>Ctrl K</kbd></button>' +
-    b('apphome','home','Home') + r.nav.filter(n => !(CAN && n[0] === 'entry' && !CAN.entry)).map(n => b(n[0], n[1], n[2])).join('') +
+    b(HOMEP(),'home','Home') + r.nav.filter(n => !(CAN && n[0] === 'entry' && !CAN.entry)).map(n => b(n[0], n[1], n[2])).join('') +
     '<button type="button" id="mBtn"><span class="p">'+I.user+'</span>Profile</button>';
   $('nav').querySelectorAll('button[data-p]').forEach(x => x.onclick = () => { show(x.dataset.p, x.classList.contains('on') && x.dataset.p !== 'apphome');
     if (x.dataset.p === 'master' && !(CAN && CAN.admin) && role !== 'admin') { if (inner.master) send('master', 'pdash'); else queue.master = 'pdash'; } });   // v203: non-admins land on the Printer dashboard   // tap again = refresh
   $('sBtn').onclick = search;
   $('mBtn').onclick = () => { $('moreSub').textContent = 'This phone: ' + r.label + (isAdm() ? ' · ' + VER : ''); $('more').classList.add('on'); };
 }
+const HOMEP = () => (role && R().pages.home && !R().only) ? 'home' : 'apphome';   // v204: MFilm Home (Today's routine) is the landing page after sign-in
 function start(){
+  const keep = frames.signin, keepW = inner.signin; delete frames.signin; delete inner.signin;   // the sign-in page IS MFilm Home – reuse it, no second load
   Object.keys(frames).forEach(k => { frames[k].remove(); delete frames[k]; delete inner[k]; });
+  if (keep && HOMEP() === 'home') { frames.home = keep; if (keepW) inner.home = keepW; keep.title = 'MFilm Home'; } else if (keep) keep.remove();
   perms = {}; drawNav(); drawHome();
   let first = (location.hash || '').slice(1);
-  const ok = p => p === 'apphome' || R().nav.some(n => n[0] === p);
-  if (!ok(first)) first = 'apphome';
+  const ok = p => p === 'apphome' || p === HOMEP() || R().nav.some(n => n[0] === p);
+  if (!ok(first) || first === 'apphome') first = HOMEP();
   if (R().only) first = R().nav[0][0];                                 // v123: Display screen → the board at once
   document.body.classList.toggle('only', !!R().only);
   show(first);
