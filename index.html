@@ -175,7 +175,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v202';   // matches MFilm web app v201-Nov
+const VER = 'app v203';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -215,17 +215,19 @@ const T = {
   assets:{ p:'dashboard', d:'assets', ic:'asset', c:'c3', t:'Asset register', s:'Printers, PCs, stands …' },
   stock: { p:'master',                ic:'box',   c:'c6', t:'Film & ink stock', s:'Opening · send · minimum' },
   sum:   { p:'dashboard', d:'summary', ic:'list', c:'c4', t:'Summary',      s:'Month view · month-end checklist' },
-  disp:  { p:'display',             ic:'tv',    c:'c5', t:'Office display', s:'Live board · month by day' }
+  disp:  { p:'display',             ic:'tv',    c:'c5', t:'Office display', s:'Live board · month by day' },
+  pdash: { p:'master', d:'pdash',   ic:'prn',   c:'c3', t:'Printer dashboard', s:'Auto readings · errors · ink' },
+  dchk:  { p:'home',   d:'dc',      ic:'check', c:'c1', t:'Daily printer check', s:'Look at each printer · tap Checked' }
 };
 const ROLES = {
-  engineer:  { e:'🛠', label:'Engineer',  sub:'Readings, my printers, remote PCs', pages:{entry:'entry',dashboard:'dashboard'},
-               main:'newr', tiles:['tasks','msgs','mine','myprn','addp','rem','dash','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+  engineer:  { e:'🛠', label:'Engineer',  sub:'Auto readings, printer checks, jobs', pages:{entry:'entry',dashboard:'dashboard',master:'master',home:'home'},
+               main:'pdash', tiles:['pdash','dchk','tasks','msgs','dash','newr','mine','myprn','addp','rem','bus','assets'], nav:[['master','prn','Printers'],['entry','pen','Entry'],['dashboard','chart','Dashboard']],
                tip:'Printer at site not in the list? Tap <b>Add printer</b> – type its ID and both print counts.' },
-  technician:{ e:'🔧', label:'Technician', sub:'Printers, departments, readings', pages:{master:'master',entry:'entry',dashboard:'dashboard'},
+  technician:{ e:'🔧', label:'Technician', sub:'Printers, departments, readings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home'},
                main:'tech', tiles:['tasks','msgs','newr','mine','myprn','rem','dash','bus','assets'], nav:[['master','prn','Printers'],['entry','pen','Entry'],['dashboard','chart','Dashboard']],
                tip:'Switch a department to its <b>backup printer</b> in Printers – readings follow at once.' },
-  user:      { e:'🧑‍💼', label:'Supervisor', sub:'Readings and dashboard of my centers', pages:{entry:'entry',dashboard:'dashboard',display:'display'},
-               main:'dash', tiles:['tasks','msgs','sum','disp','newr','mine','myprn','rem','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+  user:      { e:'🧑‍💼', label:'Supervisor', sub:'Readings and dashboard of my centers', pages:{entry:'entry',dashboard:'dashboard',display:'display',master:'master',home:'home'},
+               main:'dash', tiles:['pdash','tasks','msgs','sum','disp','newr','mine','myprn','rem','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
                tip:'Tap a tab again to refresh it with the newest data.' },
   admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home',display:'display'},
                main:'dash', tiles:['tasks','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
@@ -236,15 +238,20 @@ const ROLES = {
   display:   { e:'📺', label:'Display screen', sub:'Office board – view only', pages:{display:'display'},
                main:'disp', tiles:['disp'], nav:[['display','tv','Board']], only:true,
                tip:'This sign-in only shows the live office board.' },
-  director:  { e:'🏢', label:'Director', sub:'Owner view – dashboard and reports', pages:{dashboard:'dashboard',master:'master',display:'display'},
-               main:'dash', tiles:['tasks','msgs','sum','disp','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
+  director:  { e:'🏢', label:'Director', sub:'Owner view – dashboard and reports', pages:{dashboard:'dashboard',master:'master',display:'display',home:'home'},
+               main:'dash', tiles:['pdash','tasks','msgs','sum','disp','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
                tip:'Summary shows the month view and the month-end checklist of every center.' }
 };
 /* v201: today's routine – the daily works in the right order for each role */
-const RT = { engineer:['newr','tasks','myprn','msgs','dash'], technician:['tech','newr','tasks','msgs','dash'], user:['dash','tasks','sum','msgs','newr'],
-             admin:['dash','tasks','sum','msgs','adm'], store:['stock','assets','tasks','msgs'], director:['dash','sum','tasks','msgs'], display:['disp'] };
-const RTW = { newr:'Enter today\'s SW + PRN counts', tasks:'Your work · daily printer check · jobs', myprn:'Check your printers are correct', msgs:'Reply to chats and follow-ups',
-              dash:'Today\'s prints and alerts', tech:'Printers and departments', sum:'Month view · month-end checklist', adm:'Masters, people, settings', stock:'Film & ink in store', assets:'Printers, PCs, stands' };
+const RT = { engineer:['pdash','dchk','tasks','newr','msgs','dash'], technician:['pdash','dchk','tech','tasks','newr','msgs'], user:['pdash','dash','tasks','sum','msgs'],
+             admin:['pdash','dash','tasks','sum','msgs','adm'], store:['stock','assets','tasks','msgs'], director:['dash','pdash','sum','msgs'], display:['disp'] };
+let CAN = (() => { try { return JSON.parse(localStorage.getItem('mf_app_can') || 'null'); } catch(e){ return null; } })();
+const ENTRY_KEYS = ['newr','mine','myprn','addp','rem'];
+function allowed(k){ const t = T[k]; if (!t) return false; if (!R().pages[t.p] && t.p !== 'entry') return false;
+  if (CAN && ENTRY_KEYS.includes(k) && !CAN.entry) return false;           // v203: Daily entry switched off for this role → hidden
+  if (CAN && k === 'adm' && !CAN.admin) return false; if (CAN && k === 'pdash' && !CAN.pdash) return false; return true; }
+const RTW = { pdash:'Were all printers read today? Errors · ink · service', dchk:'Look at each printer · tap ✓ Checked', newr:'Only if a printer was NOT auto-read',  tasks:'Jobs, service tasks and escalations', myprn:'Check your printers are correct', msgs:'Reply to chats and follow-ups',
+              dash:'Close the day: today\'s prints and month', tech:'Printers and departments', sum:'Month view · month-end checklist', adm:'Masters, people, settings', stock:'Film & ink in store', assets:'Printers, PCs, stands' };
 let BAD = {};
 const $ = id => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
@@ -256,7 +263,7 @@ let cur = '', perms = {};
 const R = () => ROLES[role] || ROLES.user;
 /* v102: no "who uses this phone" choice – the MFilm sign-in tells the app the role */
 const ROLE_OF = { superadmin:'admin', admin:'admin', director:'director', engineer:'engineer', technician:'technician', storekeeper:'store', supervisor:'user', viewer:'user', display:'display' };
-function signInScreen(){ role = null; store.set('mf_app_role', ''); Object.keys(frames).forEach(k => { frames[k].remove(); delete frames[k]; delete inner[k]; });
+function signInScreen(){ role = null; store.set('mf_app_role', ''); CAN = null; store.set('mf_app_can', ''); Object.keys(frames).forEach(k => { frames[k].remove(); delete frames[k]; delete inner[k]; });
   document.body.classList.add('signin'); $('home').classList.remove('on'); cur = 'signin';
   const f = document.createElement('iframe'); f.className = 'pg on'; f.title = 'MFilm sign-in'; f.allow = 'clipboard-write'; f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.onload = () => { clearTimeout(f._w); f._w = setTimeout(() => { if (frames.signin === f && !inner.signin) loadFailed('signin'); }, 9000); };
@@ -333,9 +340,9 @@ function tileHtml(k, main){
 
 function rtKey(){ return 'mf_rt_' + new Date().toISOString().slice(0, 10); }
 function rtDone(){ try { return JSON.parse(store.get(rtKey()) || '{}') || {}; } catch(e){ return {}; } }
-function rtCount(k){ const n = k === 'tasks' ? BAD.tasks : k === 'newr' ? BAD.entry : k === 'stock' ? BAD.stock : (k === 'dash' ? BAD.pdash : 0); return +n || 0; }
+function rtCount(k){ const n = k === 'tasks' ? BAD.tasks : k === 'newr' ? BAD.entry : k === 'stock' ? BAD.stock : k === 'pdash' ? BAD.pdash : 0; return +n || 0; }
 function drawRt(){
-  const el = $('rt'); if (!el) return; const L = (RT[Object.keys(ROLES).find(x => ROLES[x] === R())] || []).filter(k => T[k]);
+  const el = $('rt'); if (!el) return; const L = (RT[Object.keys(ROLES).find(x => ROLES[x] === R())] || []).filter(allowed);
   if (!L.length) { el.innerHTML = ''; return; }
   const D = rtDone(), done = L.filter(k => D[k] && !rtCount(k)).length, pc = Math.round(done * 100 / L.length), C = 2 * Math.PI * 22;
   el.innerHTML = `<div class="rth"><div class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="b"/><circle cx="26" cy="26" r="22" class="f" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pc / 100)}"/></svg><b>${pc}%</b></div>
@@ -350,7 +357,7 @@ function drawHome(){
   $('today').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'short' });
   $('roleChip').textContent = r.e + ' ' + r.label;
   $('mainBtn').innerHTML = tileHtml(r.main, true); $('mainBtn').onclick = () => act(r.main); drawRt();
-  $('tiles').innerHTML = r.tiles.map(k => tileHtml(k)).join('');
+  $('tiles').innerHTML = r.tiles.filter(allowed).map(k => tileHtml(k)).join('');
   $('tiles').querySelectorAll('.tile').forEach(b => b.onclick = () => act(b.dataset.k));
   $('tipTxt').innerHTML = r.tip;
   $('ver').textContent = isAdm() ? 'MFilm · ' + VER : 'MFilm Print Count';
@@ -360,9 +367,10 @@ function drawNav(){
   const b = (p, ic, t) => `<button type="button" data-p="${p}"><span class="p">${I[ic]}</span>${t}</button>`;
   $('nav').innerHTML = '<div class="nb"><img src="icons/icon-192.png" alt="">MFilm<small>Print Count</small></div>' +
     '<button type="button" class="ns" id="sBtn" aria-label="Search or jump to (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search…<kbd>Ctrl K</kbd></button>' +
-    b('apphome','home','Home') + r.nav.map(n => b(n[0], n[1], n[2])).join('') +
+    b('apphome','home','Home') + r.nav.filter(n => !(CAN && n[0] === 'entry' && !CAN.entry)).map(n => b(n[0], n[1], n[2])).join('') +
     '<button type="button" id="mBtn"><span class="p">'+I.user+'</span>Profile</button>';
-  $('nav').querySelectorAll('button[data-p]').forEach(x => x.onclick = () => show(x.dataset.p, x.classList.contains('on') && x.dataset.p !== 'apphome'));   // tap again = refresh
+  $('nav').querySelectorAll('button[data-p]').forEach(x => x.onclick = () => { show(x.dataset.p, x.classList.contains('on') && x.dataset.p !== 'apphome');
+    if (x.dataset.p === 'master' && !(CAN && CAN.admin) && role !== 'admin') { if (inner.master) send('master', 'pdash'); else queue.master = 'pdash'; } });   // v203: non-admins land on the Printer dashboard   // tap again = refresh
   $('sBtn').onclick = search;
   $('mBtn').onclick = () => { $('moreSub').textContent = 'This phone: ' + r.label + (isAdm() ? ' · ' + VER : ''); $('more').classList.add('on'); };
 }
@@ -412,7 +420,9 @@ window.addEventListener('message', e => {
         if (L.length >= 2) { if (frames[p]) { frames[p].remove(); delete frames[p]; delete inner[p]; } show('apphome'); toast('That page could not open for this sign-in – ask your Admin'); return; }   // v202: never loop
         signInScreen(); }
       return; }
-    if (m.page === 'badges' && m.b && typeof m.b === 'object') { BAD = {}; ['tasks','entry','stock','pdash'].forEach(k => { const v = +m.b[k]; if (v >= 0 && v < 1e5) BAD[k] = Math.round(v); }); drawRt(); return; }
+    if (m.page === 'badges' && m.b && typeof m.b === 'object') { BAD = {}; ['tasks','entry','stock','pdash'].forEach(k => { const v = +m.b[k]; if (v >= 0 && v < 1e5) BAD[k] = Math.round(v); }); if (m.can && typeof m.can === 'object') { const c = { entry: m.can.entry ? 1 : 0, admin: m.can.admin ? 1 : 0, pdash: m.can.pdash ? 1 : 0 };
+        if (JSON.stringify(c) !== JSON.stringify(CAN)) { CAN = c; store.set('mf_app_can', JSON.stringify(c)); drawNav(); drawHome(); return; } }
+      drawRt(); return; }
     if (m.page === 'entry') { perms = m.on ? { entry: 1, rp: !!m.rp, pa: !!m.pa, pe: !!m.pe } : {}; drawHome(); } return; }
   const g = d.mfilmGo;
   if (['home','entry','dashboard','master','display'].includes(g)) {
