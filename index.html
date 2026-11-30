@@ -175,7 +175,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v204';   // matches MFilm web app v201-Nov
+const VER = 'app v205';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -387,8 +387,11 @@ function start(){
   document.body.classList.toggle('only', !!R().only);
   show(first);
   // load the main work page quietly so the first tap is instant (fast networks only – saves mobile data)
+  // v205: load every bottom-bar page quietly, one after another, so each tap opens at once (skipped only in Data Saver mode)
   const c = navigator.connection || {};
-  if (!c.saveData && (!c.effectiveType || c.effectiveType === '4g')) setTimeout(() => frame(R().nav[0][0]), 900);
+  if (!c.saveData) { const L = R().nav.map(n => n[0]).filter(p => p !== first && !(p === 'entry' && CAN && CAN.entry === 0)); let i = 0;
+    const next = () => { if (i >= L.length || role == null) return; const p = L[i++]; if (!frames[p]) frame(p); setTimeout(next, 3500); };
+    setTimeout(next, 1200); }
 }
 
 /* ---- who uses this phone ---- */
