@@ -32,7 +32,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* pages from Google */
-.pg{position:fixed;left:0;right:0;top:var(--st);width:100%;height:calc(100% - var(--nav) - var(--sb) - var(--st));border:0;background:var(--bg);visibility:hidden}
+:root{--bk:0px}body.sub{--bk:46px}
+#bk{position:fixed;left:0;right:0;top:var(--st);height:46px;display:none;align-items:center;gap:8px;padding:0 8px;background:#fff;border-bottom:1px solid #e3e8ef;z-index:50}
+body.sub #bk{display:flex}body.signin #bk,body.only #bk{display:none!important}
+#bk button{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 14px 0 8px;border:1px solid #d5dde8;border-radius:999px;background:#fff;color:#12355b;font:600 15px system-ui}#bk b{font:600 15px system-ui;color:#12355b;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pg{position:fixed;left:0;right:0;top:calc(var(--st) + var(--bk));width:100%;height:calc(100% - var(--nav) - var(--sb) - var(--st) - var(--bk));border:0;background:var(--bg);visibility:hidden}
 .pg.on{visibility:visible}
 #stbar{position:fixed;top:0;left:0;right:0;height:var(--st);background:var(--navy);z-index:5}
 
@@ -149,6 +153,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
   </div>
 </main>
 <div id="pages"></div>
+<div id="bk"><button type="button" id="bkBtn" aria-label="Back">‹ Back</button><b id="bkT"></b></div>
 <nav id="nav" aria-label="MFilm"></nav>
 
 <div class="sheet" id="who" role="dialog" aria-modal="true" aria-labelledby="whoT">
@@ -175,7 +180,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v205';   // matches MFilm web app v201-Nov
+const VER = 'app v206';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -217,23 +222,24 @@ const T = {
   sum:   { p:'dashboard', d:'summary', ic:'list', c:'c4', t:'Summary',      s:'Month view · month-end checklist' },
   disp:  { p:'display',             ic:'tv',    c:'c5', t:'Office display', s:'Live board · month by day' },
   pdash: { p:'master', d:'pdash',   ic:'prn',   c:'c3', t:'Printer dashboard', s:'Auto readings · errors · ink' },
-  dchk:  { p:'home',   d:'dc',      ic:'check', c:'c1', t:'Daily printer check', s:'Look at each printer · tap Checked' }
+  dchk:  { p:'home',   d:'dc',      ic:'check', c:'c1', t:'Daily printer check', s:'Look at each printer · tap Checked' },
+  stk:   { p:'entry',  d:'ink',     ic:'box',   c:'c6', t:'Stock',        s:'Receive · count · balance' }
 };
 const ROLES = {
   engineer:  { e:'🛠', label:'Engineer',  sub:'Auto readings, printer checks, jobs', pages:{entry:'entry',dashboard:'dashboard',master:'master',home:'home'},
-               main:'pdash', tiles:['pdash','dchk','tasks','msgs','dash','newr','mine','myprn','addp','rem','bus','assets'], nav:[['master','prn','Printers'],['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+               main:'pdash', tiles:['pdash','dchk','tasks','stk','bus'], nav:[['master','prn','Printers','pdash'],['entry','box','Stock','ink'],['dashboard','bus','Bus','bus']],   // v206: field users – auto readings, daily work, stock, bus only
                tip:'Printer at site not in the list? Tap <b>Add printer</b> – type its ID and both print counts.' },
   technician:{ e:'🔧', label:'Technician', sub:'Printers, departments, readings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home'},
-               main:'tech', tiles:['tasks','msgs','newr','mine','myprn','rem','dash','bus','assets'], nav:[['master','prn','Printers'],['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+               main:'pdash', tiles:['pdash','dchk','tasks','stk','bus'], nav:[['master','prn','Printers','pdash'],['entry','box','Stock','ink'],['dashboard','bus','Bus','bus']],
                tip:'Switch a department to its <b>backup printer</b> in Printers – readings follow at once.' },
   user:      { e:'🧑‍💼', label:'Supervisor', sub:'Readings and dashboard of my centers', pages:{entry:'entry',dashboard:'dashboard',display:'display',master:'master',home:'home'},
-               main:'dash', tiles:['pdash','tasks','msgs','sum','disp','newr','mine','myprn','rem','bus','assets'], nav:[['entry','pen','Entry'],['dashboard','chart','Dashboard']],
+               main:'pdash', tiles:['pdash','dchk','tasks','stk','bus'], nav:[['master','prn','Printers','pdash'],['entry','box','Stock','ink'],['dashboard','bus','Bus','bus']],
                tip:'Tap a tab again to refresh it with the newest data.' },
   admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home',display:'display'},
                main:'dash', tiles:['tasks','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
                tip:'Settings → Storage saver, Old data, System health and WhatsApp alerts are in the Admin panel.' },
   store:     { e:'📦', label:'Store keeper', sub:'Asset register, film & ink stock', pages:{dashboard:'dashboard',master:'master',home:'home'},
-               main:'assets', tiles:['tasks','msgs','assets','stock','dash','bus'], nav:[['dashboard','chart','Dashboard'],['master','box','Stock']],
+               main:'stock', tiles:['stock','stk','tasks','bus'], nav:[['master','box','Stock'],['dashboard','bus','Bus','bus']],
                tip:'Add several mice or keyboards in one go – leave the serial no. empty and type how many.' },
   display:   { e:'📺', label:'Display screen', sub:'Office board – view only', pages:{display:'display'},
                main:'disp', tiles:['disp'], nav:[['display','tv','Board']], only:true,
@@ -243,10 +249,10 @@ const ROLES = {
                tip:'Summary shows the month view and the month-end checklist of every center.' }
 };
 /* v201: today's routine – the daily works in the right order for each role */
-const RT = { engineer:['pdash','dchk','tasks','newr','msgs','dash'], technician:['pdash','dchk','tech','tasks','newr','msgs'], user:['pdash','dash','tasks','sum','msgs'],
-             admin:['pdash','dash','tasks','sum','msgs','adm'], store:['stock','assets','tasks','msgs'], director:['dash','pdash','sum','msgs'], display:['disp'] };
+const RT = { engineer:['pdash','dchk','tasks','stk'], technician:['pdash','dchk','tasks','stk'], user:['pdash','dchk','tasks','stk'],
+             admin:['pdash','dash','tasks','sum','msgs','adm'], store:['stock','stk','tasks'], director:['dash','pdash','sum','msgs'], display:['disp'] };
 let CAN = (() => { try { return JSON.parse(localStorage.getItem('mf_app_can') || 'null'); } catch(e){ return null; } })();
-const ENTRY_KEYS = ['newr','mine','myprn','addp','rem'];
+const ENTRY_KEYS = ['newr','mine','myprn','addp','rem','stk'];
 function allowed(k){ const t = T[k]; if (!t) return false; if (!R().pages[t.p] && t.p !== 'entry') return false;
   if (CAN && ENTRY_KEYS.includes(k) && !CAN.entry) return false;           // v203: Daily entry switched off for this role → hidden
   if (CAN && k === 'adm' && !CAN.admin) return false; if (CAN && k === 'pdash' && !CAN.pdash) return false; return true; }
@@ -313,8 +319,15 @@ function show(p, reload){
   Object.keys(frames).forEach(k => frames[k].classList.toggle('on', k === p));
   document.querySelectorAll('#nav button[data-p]').forEach(b => { const on = b.dataset.p === p; b.classList.toggle('on', on); on ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'); });
   store.set('mf_app_page', p);
-  try { history.replaceState(null, '', '#' + p); } catch(e){}
+  const sub = p !== 'apphome' && p !== HOMEP(); document.body.classList.toggle('sub', sub);
+  if (sub) { const nb = R().nav.find(n => n[0] === p); $('bkT').textContent = nb ? nb[2] : (T[LAST_ACT] && T[LAST_ACT].p === p ? T[LAST_ACT].t : 'MFilm'); }
+  try { if (!POP && location.hash.slice(1) !== p) history.pushState({ p: p }, '', '#' + p); else history.replaceState({ p: p }, '', '#' + p); } catch(e){}
 }
+/* v206: Back – the bar button and the phone's back key go to the previous screen, then Home */
+let POP = false, LAST_ACT = '';
+function goBack(){ if (cur === HOMEP() || cur === 'apphome') return; try { history.back(); } catch(e){ show(HOMEP()); } }
+window.addEventListener('popstate', e => { const p = (e.state && e.state.p) || (location.hash || '').slice(1) || HOMEP(); if (!role || !(p === 'apphome' || p === HOMEP() || frames[p] || R().nav.some(n => n[0] === p))) return; POP = true; try { show(p); } finally { POP = false; } });
+document.addEventListener('DOMContentLoaded', () => { const b = $('bkBtn'); if (b) b.onclick = goBack; });
 /* v78: "Search or jump to" opens inside the current MFilm page (the home screen uses the main work page) */
 function search(){
   let p = cur && cur !== 'apphome' ? cur : (R().nav[0] || [])[0]; if (!p) return;
@@ -323,7 +336,7 @@ function search(){
 }
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); search(); } });
 function act(k){
-  const t = T[k]; if (!t) return;
+  const t = T[k]; if (!t) return; LAST_ACT = k;
   if (t.need && perms.entry && !perms[t.need]) { toast('Not switched on for your sign-in – ask your Admin'); return; }
   if (!R().pages[t.p] && t.p !== 'entry') return;
   show(t.p);
@@ -340,7 +353,7 @@ function tileHtml(k, main){
 
 function rtKey(){ return 'mf_rt_' + new Date().toISOString().slice(0, 10); }
 function rtDone(){ try { return JSON.parse(store.get(rtKey()) || '{}') || {}; } catch(e){ return {}; } }
-function rtCount(k){ const n = k === 'tasks' ? BAD.tasks : k === 'newr' ? BAD.entry : k === 'stock' ? BAD.stock : k === 'pdash' ? BAD.pdash : 0; return +n || 0; }
+function rtCount(k){ const n = k === 'tasks' ? BAD.tasks : k === 'newr' || k === 'stk' ? BAD.entry : k === 'stock' ? BAD.stock : k === 'pdash' ? BAD.pdash : 0; return +n || 0; }
 function drawRt(){
   const el = $('rt'); if (!el) return; const L = (RT[Object.keys(ROLES).find(x => ROLES[x] === R())] || []).filter(allowed);
   if (!L.length) { el.innerHTML = ''; return; }
@@ -367,10 +380,10 @@ function drawNav(){
   const b = (p, ic, t) => `<button type="button" data-p="${p}"><span class="p">${I[ic]}</span>${t}</button>`;
   $('nav').innerHTML = '<div class="nb"><img src="icons/icon-192.png" alt="">MFilm<small>Print Count</small></div>' +
     '<button type="button" class="ns" id="sBtn" aria-label="Search or jump to (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search…<kbd>Ctrl K</kbd></button>' +
-    b(HOMEP(),'home','Home') + r.nav.filter(n => !(CAN && n[0] === 'entry' && !CAN.entry)).map(n => b(n[0], n[1], n[2])).join('') +
+    b(HOMEP(),'home','Home') + r.nav.filter(n => !(CAN && n[0] === 'entry' && !CAN.entry)).map(n => b(n[0], n[1], n[2]).replace('<button ', '<button data-d="' + (n[3] || '') + '" ')).join('') +
     '<button type="button" id="mBtn"><span class="p">'+I.user+'</span>Profile</button>';
   $('nav').querySelectorAll('button[data-p]').forEach(x => x.onclick = () => { show(x.dataset.p, x.classList.contains('on') && x.dataset.p !== 'apphome');
-    if (x.dataset.p === 'master' && !(CAN && CAN.admin) && role !== 'admin') { if (inner.master) send('master', 'pdash'); else queue.master = 'pdash'; } });   // v203: non-admins land on the Printer dashboard   // tap again = refresh
+    const d = x.dataset.d || (x.dataset.p === 'master' && !(CAN && CAN.admin) && role !== 'admin' ? 'pdash' : ''); if (d) { if (inner[x.dataset.p]) send(x.dataset.p, d); else queue[x.dataset.p] = d; } });   // v206: each tab opens its own screen   // v203: non-admins land on the Printer dashboard   // tap again = refresh
   $('sBtn').onclick = search;
   $('mBtn').onclick = () => { $('moreSub').textContent = 'This phone: ' + r.label + (isAdm() ? ' · ' + VER : ''); $('more').classList.add('on'); };
 }
