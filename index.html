@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d2b4e">
+<meta name="theme-color" content="#0d2a78">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
 :root{
-  --navy:#0d2b4e;--navy2:#143e6b;--teal:#0f8b8d;--teal2:#14b1a6;--sun:#f4a52c;
+  --navy:#0d2a78;--navy2:#143e6b;--teal:#0f8b8d;--teal2:#14b1a6;--sun:#f4a52c;
   --bg:#eef2f7;--card:#fff;--ink:#16202c;--mut:#66748a;--line:rgba(20,40,70,.09);
   --nav:64px;--r:20px;--sh:0 6px 22px rgba(13,43,78,.10);
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);}
@@ -35,7 +35,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 :root{--bk:0px}body.sub{--bk:46px}
 #bk{position:fixed;left:0;right:0;top:var(--st);height:46px;display:none;align-items:center;gap:8px;padding:0 8px;background:#fff;border-bottom:1px solid #e3e8ef;z-index:50}
 body.sub #bk{display:flex}body.signin #bk,body.only #bk{display:none!important}
-#bk button{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 14px 0 8px;border:1px solid #d5dde8;border-radius:999px;background:#fff;color:#12355b;font:600 15px system-ui}#bk b{font:600 15px system-ui;color:#12355b;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bk button{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 14px 0 8px;border:1px solid #d5dde8;border-radius:999px;background:#fff;color:#1739a6;font:600 15px system-ui}#bk b{font:600 15px system-ui;color:#1739a6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pg{position:fixed;left:0;right:0;top:calc(var(--st) + var(--bk));width:100%;height:calc(100% - var(--nav) - var(--sb) - var(--st) - var(--bk));border:0;background:var(--bg);visibility:hidden}
 .pg.on{visibility:visible}
 #stbar{position:fixed;top:0;left:0;right:0;height:var(--st);background:var(--navy);z-index:5}
@@ -53,13 +53,13 @@ body.sub #bk{display:flex}body.signin #bk,body.only #bk{display:none!important}
 .dot{width:8px;height:8px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 3px rgba(126,226,168,.25)}
 .dot.off{background:#ff8a80;box-shadow:0 0 0 3px rgba(255,138,128,.25)}
 .wrap{padding:0 16px 26px;margin-top:-44px;position:relative;z-index:1;max-width:620px;margin-left:auto;margin-right:auto}
-.rt{background:linear-gradient(135deg,#0b3b45,#0f766e 60%,#14b8a6);border-radius:22px;padding:16px;color:#fff;box-shadow:0 14px 34px rgba(15,118,110,.28);margin:0 0 18px}
+.rt{background:linear-gradient(135deg,#0b3b45,#0891b2 60%,#14b8a6);border-radius:22px;padding:16px;color:#fff;box-shadow:0 14px 34px rgba(15,118,110,.28);margin:0 0 18px}
 .rt:empty{display:none}.rth{display:flex;gap:14px;align-items:center;margin-bottom:12px}.rth small{opacity:.85;font-size:12.5px}.rth h4{margin:2px 0;font-size:19px}.rth span{font-size:12.5px;opacity:.9}
 .ring{position:relative;width:56px;height:56px;flex:0 0 auto}.ring svg{width:56px;height:56px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:6}.ring .b{stroke:rgba(255,255,255,.22)}.ring .f{stroke:#5eead4;stroke-linecap:round;transition:stroke-dashoffset .8s}
 .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px}
 .rtl{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.rti{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;width:auto;min-width:0;margin:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;color:#fff;text-align:left;min-height:58px;font:inherit;transition:background .15s,transform .1s}
 .rti:active{transform:scale(.98);background:rgba(255,255,255,.2)}.rti .n{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:0 0 auto}
-.rti.ok .n{background:#22c55e}.rti.due .n{background:#f59e0b}.rti .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);color:#0f766e;flex:0 0 auto}.rti .ic svg{width:19px;height:19px}
+.rti.ok .n{background:#22c55e}.rti.due .n{background:#f59e0b}.rti .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);color:#0891b2;flex:0 0 auto}.rti .ic svg{width:19px;height:19px}
 .rti .x{flex:1;min-width:0}.rti .x b{display:block;font-size:14.5px}.rti .x small{display:block;opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rti .cnt{background:#ef4444;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:2px 8px}.rti .go svg{width:18px;height:18px;opacity:.7;stroke:#fff}
 .main{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
@@ -180,7 +180,7 @@ body.only #nav{display:none}body.only .pg{top:0!important;height:100%!important}
 'use strict';
 /* ▼▼ Your MFilm web app link (Apps Script → Deploy → Manage deployments → Web app URL, ends with /exec) ▼▼ */
 const APP = 'https://script.google.com/macros/s/AKfycby0rBXzUoWQ1pmMsiOxDwNyQvranv6dV8_3qLIRLHpWftNm7YyZiMvAPQrSRPCtBOGV/exec';
-const VER = 'app v206';   // matches MFilm web app v201-Nov
+const VER = 'app v207';   // matches MFilm web app v201-Nov
 const isAdm = () => role === 'admin';   // v92: version shown only to Admin / Super Admin
 
 const I = {   // line icons
@@ -199,7 +199,7 @@ const I = {   // line icons
   check:'<svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="6" y="3" width="13" height="18" rx="2"/></svg>',
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
   bus:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 21v-4M16 21v-4"/></svg>',
-  box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+  grid:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   asset:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
   tv:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-5"/></svg>'
 };
@@ -223,7 +223,8 @@ const T = {
   disp:  { p:'display',             ic:'tv',    c:'c5', t:'Office display', s:'Live board · month by day' },
   pdash: { p:'master', d:'pdash',   ic:'prn',   c:'c3', t:'Printer dashboard', s:'Auto readings · errors · ink' },
   dchk:  { p:'home',   d:'dc',      ic:'check', c:'c1', t:'Daily printer check', s:'Look at each printer · tap Checked' },
-  stk:   { p:'entry',  d:'ink',     ic:'box',   c:'c6', t:'Stock',        s:'Receive · count · balance' }
+  stk:   { p:'entry',  d:'ink',     ic:'box',   c:'c6', t:'Stock',        s:'Receive · count · balance' },
+  cmap:  { p:'master', d:'cmap',    ic:'grid',  c:'c2', t:'Center map',   s:'Printers · people · stock' }
 };
 const ROLES = {
   engineer:  { e:'🛠', label:'Engineer',  sub:'Auto readings, printer checks, jobs', pages:{entry:'entry',dashboard:'dashboard',master:'master',home:'home'},
@@ -236,7 +237,7 @@ const ROLES = {
                main:'pdash', tiles:['pdash','dchk','tasks','stk','bus'], nav:[['master','prn','Printers','pdash'],['entry','box','Stock','ink'],['dashboard','bus','Bus','bus']],
                tip:'Tap a tab again to refresh it with the newest data.' },
   admin:     { e:'🛡', label:'Admin', sub:'Every page – masters, people, settings', pages:{master:'master',entry:'entry',dashboard:'dashboard',home:'home',display:'display'},
-               main:'dash', tiles:['tasks','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
+               main:'dash', tiles:['tasks','cmap','msgs','sum','disp','adm','newr','myprn','rem','mine','bus','assets'], nav:[['dashboard','chart','Dashboard'],['entry','pen','Entry'],['master','gear','Settings']],
                tip:'Settings → Storage saver, Old data, System health and WhatsApp alerts are in the Admin panel.' },
   store:     { e:'📦', label:'Store keeper', sub:'Asset register, film & ink stock', pages:{dashboard:'dashboard',master:'master',home:'home'},
                main:'stock', tiles:['stock','stk','tasks','bus'], nav:[['master','box','Stock'],['dashboard','bus','Bus','bus']],
@@ -245,7 +246,7 @@ const ROLES = {
                main:'disp', tiles:['disp'], nav:[['display','tv','Board']], only:true,
                tip:'This sign-in only shows the live office board.' },
   director:  { e:'🏢', label:'Director', sub:'Owner view – dashboard and reports', pages:{dashboard:'dashboard',master:'master',display:'display',home:'home'},
-               main:'dash', tiles:['pdash','tasks','msgs','sum','disp','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
+               main:'dash', tiles:['pdash','cmap','tasks','msgs','sum','disp','dir','bus','assets'], nav:[['dashboard','chart','Dashboard'],['master','crown','Master data']],
                tip:'Summary shows the month view and the month-end checklist of every center.' }
 };
 /* v201: today's routine – the daily works in the right order for each role */
@@ -304,8 +305,8 @@ function loadFailed(p){
   x.dataset.p = p;
   x.innerHTML = '<b style="font-size:20px">MFilm could not open</b>' +
     '<span>Google did not send the MFilm page. Try again, or open MFilm directly.</span>' +
-    '<button type="button" id="pgRetry" style="min-height:46px;padding:0 26px;border:0;border-radius:10px;background:#12355b;color:#fff;font:600 16px system-ui">Try again</button>' +
-    '<a id="pgDirect" target="_blank" rel="noopener" style="min-height:46px;display:inline-flex;align-items:center;padding:0 22px;border:1px solid #12355b;border-radius:10px;color:#12355b;font:600 16px system-ui;text-decoration:none">Open MFilm directly</a>' +
+    '<button type="button" id="pgRetry" style="min-height:46px;padding:0 26px;border:0;border-radius:10px;background:#1739a6;color:#fff;font:600 16px system-ui">Try again</button>' +
+    '<a id="pgDirect" target="_blank" rel="noopener" style="min-height:46px;display:inline-flex;align-items:center;padding:0 22px;border:1px solid #1739a6;border-radius:10px;color:#1739a6;font:600 16px system-ui;text-decoration:none">Open MFilm directly</a>' +
     '<small style="max-width:420px;color:#4b5866">Admin: in Apps Script, Deploy &rarr; Manage deployments must show Execute as: Me, Who has access: Anyone, and the same Web app URL as this app. If this phone\'s browser has several Google accounts, sign out of the extra ones.</small>';
   x.querySelector('#pgDirect').href = urlFor(p);
   x.querySelector('#pgRetry').onclick = () => { x.remove(); show(p, true); };
